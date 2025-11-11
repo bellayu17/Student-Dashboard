@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Student Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --accent:#159a5f;
+  --accent-2:#12b26d;
+  --accent-deep: #0b6f43;
+  --secondary:#506367;
+  --card-bg:#ffffff;
+  --panel-shadow: 0 12px 36px rgba(9,20,15,0.06);
+  --ui-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  --serif-title: "Playfair Display", "Times New Roman", serif;
+  --radius-xl:20px;
+  --radius-lg:14px;
+  --radius-md:10px;
+  --radius-sm:6px;
+  --muted:#6b7280;
+  --text-100: #0f1724;
+
+  /* water colors for progress */
+  --water-1: #2b8cf6;
+  --water-2: #3fb0ff;
+  --water-deep: #0f62d0;
+}
+
+/* base */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--ui-font);
+  color:var(--text-100);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  min-height:100vh;
+  position:relative;
+  padding:22px;
+  background:
+    radial-gradient(900px 500px at 8% 8%, rgba(223,252,236,0.36), transparent 16%),
+    radial-gradient(700px 420px at 90% 28%, rgba(200,249,230,0.28), transparent 14%),
+    linear-gradient(180deg, rgba(29,170,110,0.06) 0%, rgba(169,233,199,0.08) 35%, rgba(223,249,237,0.12) 100%);
+}
+
+/* SIDE PATTERN */
+.side-pattern{
+  position:fixed;
+  right:0;
+  top:0;
+  bottom:0;
+  width:360px;                 
+  z-index:0;
+  pointer-events:none;
+  background-image: url("file:///Users/bellayu/Desktop/IXL%20Dashboard/Group%2021.png");
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:cover;
+  opacity:0.95;
+  mix-blend-mode:normal;
+}
+
+/* hide the pattern on very small screens */
+@media (max-width:980px){
+  .side-pattern{ display:none; }
+}
+
+/* geometry overlay */
+.bg-geometry { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:1; }
+.bg-geometry svg { width:100%; height:100vh; display:block; opacity:0.95; }
+
+/* wrapper */
+.wrapper{max-width:1150px;margin:0 auto;position:relative;z-index:2}
+
+/* header */
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo-img{
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  border-radius:8px;
+  box-shadow:0 8px 28px rgba(10,110,75,0.08);
+  background:white;
+  padding:6px;
+  display:block;
+}
+.brand-sub{font-size:12px;color:var(--secondary)}
+
+/* profile */
+.profile{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:48px;height:48px;border-radius:var(--radius-xl);
+  background:linear-gradient(120deg,var(--accent-2),#0fa36a);
+  display:flex;align-items:center;justify-content:center;color:white;font-weight:800;
+  box-shadow:0 10px 26px rgba(5,50,40,0.06);
+  border:2px solid rgba(255,255,255,0.06);
+}
+
+/* reset */
+.reset-btn{padding:8px 10px;border-radius:var(--radius-md);border:1px solid rgba(10,20,18,0.06);background:white;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(11,22,18,0.04)}
+
+/* panels */
+.panel{
+  background:var(--card-bg);
+  border-radius:var(--radius-lg);
+  padding:22px;
+  box-shadow:var(--panel-shadow);
+  border:1px solid rgba(8,20,18,0.02);
+  position:relative;
+  overflow:visible;
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,255,246,0.9));
+}
+.panel::before{
+  content:"";
+  position:absolute;
+  left:-20%;
+  top:10%;
+  width:140%;
+  height:60%;
+  background:linear-gradient(120deg, rgba(255,255,255,0.35), rgba(255,255,255,0.02));
+  transform:skewY(-6deg);
+  pointer-events:none;
+  opacity:0.6;
+  border-radius:inherit;
+  mix-blend-mode:overlay;
+}
+
+/* page title */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.page-title{
+  font-family:var(--serif-title);
+  font-weight:700;
+  font-size:40px;
+  margin:0;
+  transform:translateX(-6px);
+  letter-spacing:-0.02em;
+  line-height:1.02;
+  color:var(--accent-deep);
+  text-rendering:optimizeLegibility;
+}
+.page-sub{
+  color:var(--secondary);
+  font-size:13px;
+  margin-top:6px;
+  font-weight:600;
+  letter-spacing:0.01em;
+  opacity:0.95;
+  font-variant: small-caps;
+}
+
+/* ---------- Progress block---------- */
+.progress-block{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:320px;
+  margin-left:12px;
+}
+.droplet-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:44px;
+  flex:0 0 auto;
+  width:auto;
+  border-radius:10px;
+  box-shadow:0 8px 22px rgba(9,20,15,0.06);
+  overflow:hidden;
+  background:transparent;
+}
+.droplet-icon img{
+  display:block;
+  height:44px;   /* fixed height */
+  width:auto;    /* preserve intrinsic width */
+  max-width:none;
+  border-radius:8px;
+}
+
+/* progress bar — a little longer visually */
+.progress-wrap{ flex:1 1 auto; min-width:220px; }
+.progress-label{ font-size:13px; color:var(--secondary); font-weight:700; margin-bottom:6px; display:flex; justify-content:flex-start; align-items:center; gap:8px;}
+
+/* bar visuals: water-blue gradient */
+.progress-bar{
+  height:14px;
+  width:100%;
+  background: linear-gradient(180deg,#eef7ff,#f6fbff);
+  border-radius:999px;
+  border:1px solid rgba(10,20,18,0.04);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background: linear-gradient(90deg,var(--water-1), var(--water-2));
+  box-shadow:0 10px 20px rgba(59,144,255,0.12), inset 0 3px 8px rgba(255,255,255,0.18);
+  transition: width 420ms cubic-bezier(.2,.9,.3,1), transform 160ms ease;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding-right:8px;
+}
+
+/* separator */
+.separator{width:100%;height:28px;margin:18px 0 -6px;pointer-events:none}
+
+/* roadmap layout */
+.roadmap-wrap{position:relative;padding-top:8px}
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+
+/* Step cards */
+.step-item{
+  background:transparent;padding:18px;border:1px solid rgba(10,20,18,0.03);position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  border-radius:var(--radius-md);
+  transition:transform .18s ease, box-shadow .18s ease;
+  overflow:visible;
+}
+.step-item:hover{ transform: translateY(-6px); box-shadow: 0 18px 36px rgba(11,22,18,0.06); }
+.highlight-next{ box-shadow: 0 10px 34px rgba(15,80,40,0.05); }
+
+/* shape container — now uses embedded images */
+.shape{
+  width:100px;height:100px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;
+  box-shadow:0 10px 28px rgba(10,100,70,0.06);
+  position:relative;padding:6px;
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.shape:hover{ transform: translateY(-4px) scale(1.02); box-shadow:0 20px 40px rgba(10,100,70,0.10); }
+
+/* titles */
+.step-title{
+  font-family:var(--serif-title);
+  font-size:16px;
+  margin:0;
+  color:var(--accent-deep);
+  letter-spacing:0;
+}
+
+/* controls buttons */
+.controls{display:flex;gap:10px;align-items:center}
+.btn{
+  padding:8px 12px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:white;font-weight:700;cursor:pointer;
+  box-shadow:0 8px 20px rgba(9,20,15,0.06);
+  transition:transform .12s ease, box-shadow .12s ease, background .18s ease;
+}
+.btn:hover{ transform: translateY(-2px); box-shadow:0 12px 26px rgba(9,20,15,0.08); }
+.btn.secondary{
+  background:linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.88));
+  border:1px solid rgba(10,20,18,0.06);
+  color:var(--secondary);
+  font-weight:700;
+  box-shadow:0 6px 14px rgba(11,22,18,0.03);
+}
+
+/* completed badge & lock */
+.badge{position:absolute;right:12px;top:10px;padding:6px 10px;border-radius:999px;font-size:12px;color:white;font-weight:700;background:linear-gradient(90deg,#179b64,#07b66a);box-shadow:0 8px 18px rgba(8,120,80,0.08);transform:none}
+.lock-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.86);display:flex;align-items:center;justify-content:center;border-radius:inherit;color:var(--secondary);font-weight:700}
+
+/* awards */
+.stats-awards { margin-top:18px; display:flex; gap:18px; align-items:flex-start; }
+.stats-awards > div:first-child { flex: 1 1 auto; }
+
+.awards {
+  display:flex;
+  flex-direction:row;
+  gap:14px;
+  align-items:stretch;
+  justify-content:flex-start;
+  overflow-x:auto;
+  padding-bottom:6px;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+  position:relative;
+  top:0;
+}
+
+.award {
+  flex: 0 0 220px;
+  min-width: 180px;
+  padding:14px;
+  border-radius:12px;
+  background:linear-gradient(180deg,#fff,#fbfff6);
+  border:1px solid rgba(10,20,18,0.03);
+  box-shadow:0 10px 30px rgba(11,22,18,0.04);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+  text-align:center;
+  opacity:0.42; /* locked by default */
+  transition:opacity .22s, transform .18s, box-shadow .18s;
+}
+.award.earned {
+  opacity:1;
+  transform:translateY(-6px);
+  box-shadow:0 18px 40px rgba(11,22,18,0.06);
+  background: linear-gradient(180deg, #fffaf0, #fbfff6);
+  border:1px solid rgba(10,20,18,0.06);
+}
+.award .icon { width:64px;height:64px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ecfbef,#c5f3d7);box-shadow: 0 6px 18px rgba(9,100,70,0.04), inset 0 1px 0 rgba(255,255,255,0.6); padding:6px; }
+.award .icon img { width:100%; height:100%; object-fit:cover; border-radius:999px; display:block; background:transparent; }
+
+/* titles & desc */
+.award .title { font-weight:700; color:var(--accent-deep); font-family:var(--serif-title); font-size:16px; }
+.award .desc  { color:var(--secondary); font-size:13px; line-height:1.35 }
+
+/* analytics */
+.analytics-grid { display:flex; gap:18px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-top:18px; }
+.analytics-main { flex:1 1 520px; min-width:320px; }
+.analytics-meta { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+.week-label { font-weight:700; font-family:var(--serif-title);font-size:14px;color:var(--accent-deep);margin-right:12px; }
+.stat-row { display:block; background:linear-gradient(180deg,#fff,#fbfff6); border-radius:12px; padding:16px; border:1px solid rgba(10,20,18,0.03); box-shadow:0 8px 20px rgba(11,22,18,0.03); margin-bottom:12px; min-width:260px; max-width:720px; }
+.stat-row .label { color:var(--muted); font-size:15px; display:inline-block; margin-right:10px; font-weight:600; }
+.stat-row .value { font-weight:700; font-size:20px; font-family:var(--serif-title); color:var(--accent-deep); margin-left:6px; display:inline-block; }
+
+/* right column */
+.share-column { width:240px; min-width:200px; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+
+/* modal */
+.modal-backdrop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,10,8,0.28); z-index: 120; padding: 20px; }
+.modal-card { margin: 0 auto; max-width: 760px; width: min(760px,94%); box-sizing:border-box; background:white; border-radius:var(--radius-md); padding:18px; box-shadow:0 20px 60px rgba(11,22,18,0.18); border:1px solid rgba(0,0,0,0.04); }
+
+/* friend mini */
+.friend-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+.friend-mini { min-width:150px; padding:10px; border-radius:10px; background:linear-gradient(180deg,#fff,#fbfff6); border:1px solid rgba(10,20,18,0.04); display:flex; gap:10px; align-items:center; }
+.friend-mini .mini-avatar { width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#dff8ec,#bff1d5);display:flex;align-items:center;justify-content:center;font-weight:700;color:#075034; }
+.friend-mini .mini-info { display:flex;flex-direction:column; }
+.friend-mini .mini-name { font-weight:700; font-size:14px; color:var(--accent-deep); font-family:var(--serif-title); }
+.friend-mini .mini-what { font-size:13px; color:var(--muted); }
+
+/* toast */
+.toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:white;padding:8px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(11,22,18,0.08);font-weight:700}
+
+/* placeholder images */
+.placeholder img.video-frame{
+  display:block;
+  width:220px;
+  height:auto;
+  border-radius:10px;
+  box-shadow:0 8px 26px rgba(9,20,15,0.08);
+  margin-bottom:10px;
+  transition:transform .16s ease;
+}
+.placeholder img.reading-img{
+  display:block;
+  width:240px;
+  max-width:40%;
+  height:auto;
+  border-radius:8px;
+  box-shadow:0 8px 26px rgba(9,20,15,0.06);
+  margin:6px 12px 6px 0;
+  float:left;
+}
+
+/* responsive */
+@media (max-width:980px){
+  .roadmap-grid{grid-template-columns:1fr;gap:12px}
+  .step-item:nth-child(1){transform:none}
+  .step-item:nth-child(2){transform:none}
+  .step-item:nth-child(3){transform:none}
+  .awards{top:0}
+  .header-row{flex-direction:column;align-items:flex-start;gap:12px}
+  .analytics-grid{flex-direction:column;}
+  .share-column{align-items:flex-start; width:100%;}
+  .progress-block{ width:100%; margin-top:8px; min-width:0; }
+}
+
+@media (min-width:1150px) {
+  .awards { gap:18px; }
+  .award { flex:0 0 23%; max-width: 23%; min-width: 200px; }
+}
+@media (max-width:640px) {
+  .award { flex:0 0 200px; min-width: 180px; padding:10px; }
+  .award .icon { width:48px; height:48px; border-radius:10px; }
+  .page-title{ font-size:28px; }
+  .page-sub{ font-size:12px; }
+}
+</style>
+</head>
+<body>
+<!-- SIDE PATTERN (right) -->
+<div class="side-pattern" aria-hidden="true"></div>
+
+<!-- decorative geometry overlay -->
+<div class="bg-geometry" aria-hidden="true">
+  <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-60 260 L900 -40 L1400 140 L1400 400 L-60 740 Z" fill="#88f0c5" opacity="0.22"/>
+    <rect x="-120" y="-80" width="680" height="680" rx="80" transform="rotate(8 220 260)" fill="#c7f9e7" opacity="0.34"/>
+    <rect x="980" y="-120" width="700" height="700" rx="160" transform="rotate(-20 1340 230)" fill="#dffbe9" opacity="0.26"/>
+    <path d="M0 360 C160 300,260 340,380 320 S640 380 820 360" stroke="#d6fbeb" stroke-width="36" stroke-linecap="round" fill="none" opacity="0.95"/>
+    <g opacity="0.06" fill="#0b6f43">
+      <rect x="60" y="60" width="18" height="18" rx="4"/>
+      <rect x="86" y="96" width="12" height="12" rx="3"/>
+    </g>
+  </svg>
+</div>
+
+<div class="wrapper">
+  <header class="header-row" role="banner">
+    <div class="brand">
+      <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/IXL%20Logo.png" alt="IXL Logo" class="brand-logo-img" />
+      <div>
+        <div class="brand-title">Student Dashboard</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="profile">
+        <div style="text-align:right">
+          <div class="small-muted" id="welcomeText">Hi, Bella</div>
+          <div class="small-muted" style="font-size:12px">Keep doing great! Yay!</div>
+        </div>
+        <div class="avatar" id="avatar" title="Student profile">BY</div>
+      </div>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="pageTitle">
+    <div class="page-head">
+      <div>
+        <h1 id="pageTitle" class="page-title">My To-Dos</h1>
+      </div>
+
+      <!-- PROGRESS droplet -->
+      <div class="progress-block" aria-hidden="false">
+        <div class="droplet-icon" role="img" aria-label="Progress droplet">
+          <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/droplet.png" alt="Droplet" />
+        </div>
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-label">
+            Keep watering your "plants"! See what happens.
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="separator" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 12 C 240 0, 480 24, 720 12 S 1200 8, 1200 8 L1200 28 L0 28 Z" fill="#f2fbf6" opacity="0.9"></path>
+    </svg>
+
+    <div class="roadmap-wrap" id="roadmapWrap">
+      <div class="roadmap-grid" id="roadmapGrid">
+
+        <!-- Step 0: Preview -->
+        <div class="step-item" data-step="0" id="step-0" aria-label="Preview">
+          <div class="shape" aria-hidden="true" title="Preview" style="width:98px;height:98px">
+            <img
+              src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step1.png"
+              alt="Preview"
+              style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="step-title">Preview</div>
+          <div class="controls">
+            <button class="btn complete-btn" data-step="0">I did it!</button>
+            <button class="btn secondary view-btn" data-step="0">Open</button>
+          </div>
+          <div class="badge" style="display:none">Completed</div>
+          <div class="lock-overlay" style="display:none" aria-hidden="true">Locked</div>
+        </div>
+
+        <!-- Step 1: Reading -->
+        <div class="step-item" data-step="1" id="step-1" aria-label="Reading">
+          <div class="shape" aria-hidden="true" title="Reading" style="width:98px;height:98px">
+            <img
+              src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step2.png"
+              alt="Reading"
+              style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="step-title">Reading</div>
+          <div class="controls">
+            <button class="btn complete-btn" data-step="1">I did it!</button>
+            <button class="btn secondary view-btn" data-step="1">Open</button>
+          </div>
+          <div class="badge" style="display:none">Completed</div>
+          <div class="lock-overlay" style="display:none" aria-hidden="true">Locked</div>
+        </div>
+
+        <!-- Step 2: Practice -->
+        <div class="step-item" data-step="2" id="step-2" aria-label="Skill Practice">
+          <div class="shape" aria-hidden="true" title="Practice" style="width:98px;height:98px">
+            <img
+              src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step3.png"
+              alt="Skill Practice"
+              style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="step-title">Skill Practice</div>
+          <div class="controls">
+            <button class="btn complete-btn" data-step="2">I did it!</button>
+            <button class="btn secondary view-btn" data-step="2">Open</button>
+          </div>
+          <div class="badge" style="display:none">Completed</div>
+          <div class="lock-overlay" style="display:none" aria-hidden="true">Locked</div>
+        </div>
+
+      </div>
+
+      <!-- connector -->
+      <div style="margin-top:16px;">
+        <svg viewBox="0 0 1000 36" preserveAspectRatio="none" style="width:100%;height:36px;display:block" aria-hidden="true">
+          <line x1="60" y1="18" x2="940" y2="18" stroke="rgba(10,20,18,0.03)" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <!-- awards row -->
+      <div class="stats-awards" style="margin-top:18px">
+        <div>
+          <h4 style="margin:0 0 8px 0; font-family:var(--serif-title)">My awards</h4>
+          <div class="awards" id="awardsList" aria-live="polite"></div>
+        </div>
+        <div>
+          <div style="height:100%;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- analytics area -->
+  <section class="panel" aria-labelledby="analyticsTitle" style="margin-top:18px;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap">
+      <div class="analytics-main">
+        <div class="analytics-meta">
+          <div class="week-label">This week (Nov 3 - today)</div>
+        </div>
+
+        <div class="stat-row" aria-live="polite">
+          <div class="label">You've answered</div>
+          <div class="value" id="answeredVal">0 questions</div>
+        </div>
+
+        <div class="stat-row" aria-live="polite">
+          <div class="label">You've spent</div>
+          <div class="value" id="minutesVal">0 mins learning</div>
+        </div>
+
+        <div class="stat-row" aria-live="polite">
+          <div class="label">You've made progress in</div>
+          <div class="value" id="skillsVal">0 skills</div>
+        </div>
+      </div>
+
+      <div class="share-column">
+        <h4 style="margin:0 0 6px 0;font-family:var(--serif-title);font-size:18px">Quick actions</h4>
+        <button id="shareOnlyBtn" class="btn" style="width:100%">Share my progress</button>
+        <button id="seeFriendsBtn" class="btn secondary" style="width:100%">See my friends</button>
+        <div style="font-size:13px;color:var(--secondary);text-align:right">Come check out your friends - catching up!</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- modal: step details -->
+<div class="modal-backdrop" id="viewModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-card" role="document" aria-labelledby="viewTitle">
+    <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <div style="display:flex;align-items:center">
+        <div>
+          <div id="viewTitle" style="font-family:var(--serif-title);font-weight:700">Step — Details</div>
+          <div id="viewSub" style="font-size:13px;color:var(--secondary)">Instructor note</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="note-toggle" id="noteToggle" title="Toggle notes" aria-label="Toggle notes">Notes</button>
+        <button class="modal-close" id="viewClose" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body" id="viewBody" style="font-size:14px;color:#111;line-height:1.5">
+      <div id="dynamicPlaceholder"></div>
+      <div class="note-area" id="noteArea" aria-hidden="true" style="margin-top:12px;display:none;border-radius:8px;border:1px dashed rgba(10,20,18,0.06);padding:8px">
+        <textarea id="personalNote" placeholder="Write a quick note to yourself..." style="width:100%;height:90px;border:none;padding:8px;font-family:Inter, system-ui;"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modal: friends list -->
+<div class="modal-backdrop" id="friendsModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-card" role="document" aria-labelledby="friendsTitle">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div id="friendsTitle" style="font-family:var(--serif-title);font-weight:700">Friends</div>
+        <div style="font-size:13px;color:var(--secondary)">People you follow</div>
+      </div>
+      <div><button class="modal-close" id="friendsClose" aria-label="Close">✕</button></div>
+    </div>
+
+    <div class="friend-row" id="friendsList"></div>
+  </div>
+</div>
+
+<script>
+/* state + logic */
+const userName = 'Bella';
+const userInitials = 'BY';
+document.getElementById('welcomeText').textContent = `Hi, ${userName}`;
+document.getElementById('avatar').textContent = userInitials;
+
+const STATE_KEY = 'student_progress_v5';
+const STATS_KEY = 'student_stats_v5';
+const AWARDS_KEY = 'student_awards_v5';
+const NOTE_KEY = 'student_note_v1';
+
+const STEP_EFFECTS = {
+  "0": { minutes: 5, answered: 1, skills: 0 },
+  "1": { minutes: 8, answered: 0, skills: 0 },
+  "2": { minutes: 0, answered: 3, skills: 1 }
+};
+
+const AWARD_DEFS = [
+  { id: 'first-steps', title: 'First Steps', desc: 'You planted your "seeds"!' },
+  { id: 'dedicated', title: 'Blooming Learner', desc: 'You spent 20 minutes reading' },
+  { id: 'skillful', title: 'Fruitful', desc: 'You progressed in 3 skills' }
+];
+
+let stepState = {};
+let stats = { answered:0, minutes:0, skills:0 };
+let awards = [];
+
+/* storage helpers */
+function saveJSON(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function loadJSON(key){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : null }catch(e){ return null } }
+
+function safeInit(){
+  const rawState = loadJSON(STATE_KEY) || {};
+  const rawStats = loadJSON(STATS_KEY) || {};
+  const rawAwards = loadJSON(AWARDS_KEY);
+
+  const cleanState = {};
+  ['0','1','2'].forEach(k => cleanState[k] = (typeof rawState[k] === 'boolean') ? rawState[k] : false);
+  stepState = cleanState;
+  saveJSON(STATE_KEY, stepState);
+
+  stats.answered = Number.isFinite(Number(rawStats.answered)) ? rawStats.answered : 0;
+  stats.minutes = Number.isFinite(Number(rawStats.minutes)) ? rawStats.minutes : 0;
+  stats.skills = Number.isFinite(Number(rawStats.skills)) ? rawStats.skills : 0;
+  saveJSON(STATS_KEY, stats);
+
+  if (Array.isArray(rawAwards) && rawAwards.length) awards = rawAwards.filter(x => typeof x === 'string');
+  else { awards = []; saveJSON(AWARDS_KEY, awards); }
+}
+
+/* UI helpers */
+function isUnlocked(idx){ idx = Number(idx); if (idx === 0) return true; return !!stepState[String(idx-1)]; }
+
+/* ---------- progress helpers (blue water) ---------- */
+function calculateProgress(){
+  const keys = ['0','1','2'];
+  const total = keys.length;
+  const done = keys.reduce((acc,k) => acc + (stepState[k] ? 1 : 0), 0);
+  return Math.round((done / total) * 100);
+}
+
+function updateProgressUI(){
+  const percent = calculateProgress();
+  const fill = document.getElementById('progressFill');
+  const bar = document.getElementById('progressBar');
+
+  if (fill) {
+    fill.style.width = `${percent}%`;
+  }
+  if (bar) bar.setAttribute('aria-valuenow', String(percent));
+}
+
+/* UI apply */
+function applyUI(){
+  document.querySelectorAll('.step-item').forEach(el => {
+    const idx = Number(el.dataset.step);
+    const completed = !!stepState[String(idx)];
+    const unlocked = isUnlocked(idx);
+    const badge = el.querySelector('.badge');
+    const cbtn = el.querySelector('.complete-btn');
+    const lock = el.querySelector('.lock-overlay');
+
+    if (completed) {
+      el.classList.add('completed');
+      if (badge) badge.style.display = '';
+      if (cbtn){ cbtn.disabled = true; cbtn.textContent = 'Completed'; cbtn.style.opacity = 0.85; }
+      if (lock) lock.style.display = 'none';
+    } else {
+      el.classList.remove('completed');
+      if (badge) badge.style.display = 'none';
+      if (cbtn){ cbtn.disabled = !unlocked; cbtn.textContent = unlocked ? 'I did it!' : 'Locked'; cbtn.style.opacity = unlocked ? 1 : 0.6; }
+      if (lock) lock.style.display = unlocked ? 'none' : 'flex';
+    }
+  });
+
+  updateStatsUI();
+
+  const nextKey = ['0','1','2'].find(k => !stepState[k]);
+  if (!nextKey){
+  } else {
+    const nextEl = document.querySelector(`.step-item[data-step="${nextKey}"]`);
+    if (nextEl){
+      document.querySelectorAll('.step-item').forEach(s => s.classList.remove('highlight-next'));
+      nextEl.classList.add('highlight-next');
+    }
+  }
+
+  renderAwards();
+
+  // update progress at end
+  updateProgressUI();
+}
+
+/* stats updates */
+function updateStatsUI(){
+  const answeredVal = document.getElementById('answeredVal');
+  const minutesVal = document.getElementById('minutesVal');
+  const skillsVal = document.getElementById('skillsVal');
+  if (answeredVal) answeredVal.textContent = `${stats.answered} questions`;
+  if (minutesVal) minutesVal.textContent = `${stats.minutes} mins learning`;
+  if (skillsVal) skillsVal.textContent = `${stats.skills} skills`;
+}
+
+/* ------------------ NEW awards rendering function ------------------ */
+/* Replaces the previous renderAwards(); uses your local images and circular icons */
+function renderAwards(){
+  const awardsList = document.getElementById('awardsList');
+  if (!awardsList) return;
+  awardsList.innerHTML = '';
+
+  // file URLs (spaces encoded as %20)
+  const imgBase = 'file:///Users/bellayu/Desktop/IXL%20Dashboard/';
+  const imgMap = {
+    'first-steps': imgBase + 'first.png',
+    'dedicated':   imgBase + 'blooming.png',
+    'skillful':    imgBase + 'fruit.png'
+  };
+
+  const visibleAwards = AWARD_DEFS;
+
+  visibleAwards.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'award' + (awards.includes(a.id) ? ' earned' : '');
+
+    // choose image for this award id (fallback to first-steps if missing)
+    const imgSrc = imgMap[a.id] || imgMap['first-steps'];
+
+    card.innerHTML = `
+      <div class="icon" aria-hidden="true">
+        <img src="${imgSrc}" alt="${a.title} icon" />
+      </div>
+      <div class="title">${a.title}</div>
+      <div class="desc">${a.desc}</div>
+    `;
+
+    awardsList.appendChild(card);
+  });
+}
+/* ---------------- end new renderAwards ------------------ */
+
+/* toast */
+function showToast(message){
+  const t = document.createElement('div'); t.className='toast'; t.textContent=message;
+  document.body.appendChild(t);
+  setTimeout(()=> t.remove(),2200);
+}
+
+/* award helper */
+function grantAward(id){
+  if (!id) return;
+  if (!awards.includes(id)){
+    awards.push(id);
+    saveJSON(AWARDS_KEY, awards);
+    renderAwards();
+    showToast('Unlocked: ' + (AWARD_DEFS.find(a=>a.id===id)||{}).title || 'Award');
+  }
+}
+
+/* complete step */
+function completeStep(idx){
+  idx = String(idx);
+  if (stepState[idx]) return;
+  if (!isUnlocked(Number(idx))) return;
+  stepState[idx] = true;
+  const eff = STEP_EFFECTS[idx] || {minutes:0,answered:0,skills:0};
+  stats.minutes = (stats.minutes||0) + (eff.minutes||0);
+  stats.answered = (stats.answered||0) + (eff.answered||0);
+  stats.skills = (stats.skills||0) + (eff.skills||0);
+  saveJSON(STATE_KEY, stepState);
+  saveJSON(STATS_KEY, stats);
+
+  if (idx === '0') grantAward('first-steps');
+  if (idx === '1') grantAward('dedicated');
+  if (idx === '2') grantAward('skillful');
+
+  applyUI();
+
+  // small visual cue when progress changes
+  const fill = document.getElementById('progressFill');
+  if (fill){
+    fill.style.transform = 'scale(1.02)';
+    setTimeout(()=> { fill.style.transform = ''; }, 220);
+  }
+}
+
+/* placeholder builder */
+function buildPlaceholderForStep(idx){
+  idx = Number(idx);
+  const videoPath = 'file:///Users/bellayu/Desktop/IXL%20Dashboard/video.png';
+  const lessonPath = 'file:///Users/bellayu/Desktop/IXL%20Dashboard/lesson.png';
+
+  if (idx === 0){
+    return `
+      <div class="placeholder video-placeholder" role="group" aria-label="Preview video" style="display:flex;gap:14px;align-items:flex-start">
+        <img src="${videoPath}" alt="Preview video thumbnail" class="video-frame" />
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:700;margin-bottom:6px">Sample</div>
+          <div style="color:var(--secondary);font-size:13px">Understanding what are integers.</div>
+          <div style="margin-top:12px"><button class="btn" id="modalPlayBtn">Play</button></div>
+        </div>
+      </div>`;
+  } else if (idx === 1){
+    return `
+      <div class="placeholder reading-placeholder" role="article" aria-label="Reading passage" style="overflow:auto">
+        <img src="${lessonPath}" alt="Lesson image" class="reading-img" />
+        <div class="title" style="font-weight:700;font-size:16px">Sample</div>
+        <p style="margin-top:8px;color:#1f2937;line-height:1.45">Read about integers.</p>
+        <div style="margin-top:10px"><button class="btn" id="modalMarkRead">Mark as read</button></div>
+        <div style="clear:both"></div>
+      </div>`;
+  } else if (idx === 2){
+    return `<div class="placeholder question-placeholder" role="group" aria-label="Practice question"><div style="font-weight:700">Practice question</div><div style="margin-top:8px" class="choice"><input type="radio" name="q" id="opt1"><label for="opt1" style="margin-left:8px">Option A</label></div><div class="choice"><input type="radio" name="q" id="opt2"><label for="opt2" style="margin-left:8px">Option B</label></div><div class="choice"><input type="radio" name="q" id="opt3"><label for="opt3" style="margin-left:8px">Option C</label></div><div style="margin-top:10px"><button class="btn" id="modalSubmitQ">Submit</button></div></div>`;
+  } else {
+    return `<div class="placeholder">No preview available.</div>`;
+  }
+}
+
+/* modal open/close for steps */
+let lastOpener = null;
+function openViewModal(stepIdx, opener){
+  lastOpener = opener || null;
+  const stepTitle = document.querySelector('.step-item[data-step="'+stepIdx+'"] .step-title').textContent;
+  document.getElementById('viewTitle').textContent = `${stepTitle} — Details`;
+  document.getElementById('viewSub').textContent = stepIdx == 0 ? 'Preview' : (stepIdx == 1 ? 'Reading' : 'Practice');
+
+  const dynamicPlaceholder = document.getElementById('dynamicPlaceholder');
+  if (dynamicPlaceholder) {
+    dynamicPlaceholder.innerHTML = buildPlaceholderForStep(stepIdx);
+
+    const playBtn = document.getElementById('modalPlayBtn');
+    if (playBtn) playBtn.addEventListener('click', () => {
+      const frame = dynamicPlaceholder.querySelector('.video-frame');
+      if (frame) { frame.style.transform='scale(1.02)'; setTimeout(()=> frame.style.transform='',160); }
+    });
+
+    const markRead = document.getElementById('modalMarkRead');
+    if (markRead) markRead.addEventListener('click', () => { if (!stepState[String(stepIdx)] && isUnlocked(stepIdx)) completeStep(stepIdx); closeViewModal(); });
+
+    const submitQ = document.getElementById('modalSubmitQ');
+    if (submitQ) submitQ.addEventListener('click', () => { if (!stepState[String(stepIdx)] && isUnlocked(stepIdx)) completeStep(stepIdx); closeViewModal(); });
+  }
+
+  const saved = loadJSON(NOTE_KEY) || '';
+  const noteArea = document.getElementById('noteArea');
+  const personalNote = document.getElementById('personalNote');
+  if (personalNote) personalNote.value = saved;
+  if (noteArea) noteArea.style.display = saved ? 'block' : 'none';
+
+  const viewModal = document.getElementById('viewModal');
+  if (viewModal) { viewModal.style.display = 'flex'; viewModal.setAttribute('aria-hidden','false'); document.getElementById('viewClose').focus(); }
+}
+function closeViewModal(){
+  const viewModal = document.getElementById('viewModal');
+  if (viewModal) { viewModal.style.display = 'none'; viewModal.setAttribute('aria-hidden','true'); }
+  if (lastOpener && typeof lastOpener.focus === 'function') lastOpener.focus();
+  lastOpener = null;
+}
+
+/* notes toggle */
+const noteToggle = document.getElementById('noteToggle');
+if (noteToggle) noteToggle.addEventListener('click', ()=> {
+  const noteArea=document.getElementById('noteArea'); const personalNote=document.getElementById('personalNote');
+  const isShown = noteArea && noteArea.style.display==='block';
+  if (isShown){ noteArea.style.display='none'; saveJSON(NOTE_KEY, personalNote.value||''); }
+  else { if (noteArea){ noteArea.style.display='block'; personalNote && personalNote.focus(); } }
+});
+const pn = document.getElementById('personalNote');
+if (pn) pn.addEventListener('blur', ()=> saveJSON(NOTE_KEY, pn.value||''));
+
+/* reset & handlers */
+document.getElementById('resetBtn').addEventListener('click', ()=> {
+  if (!confirm('Reset all progress and stats? This cannot be undone.')) return;
+  try { localStorage.removeItem(STATE_KEY); localStorage.removeItem(STATS_KEY); localStorage.removeItem(AWARDS_KEY); } catch(e){}
+  location.reload();
+});
+
+/* global click handlers */
+document.addEventListener('click', (e)=>{
+  const complete = e.target.closest('.complete-btn');
+  const view = e.target.closest('.view-btn');
+  if (complete){
+    const idx = Number(complete.dataset.step);
+    if (!isUnlocked(idx)){ showToast('Please finish the previous step first.'); return; }
+    completeStep(idx); return;
+  }
+  if (view){ const idx = Number(view.dataset.step); openViewModal(idx, view); return; }
+
+  const viewModal = document.getElementById('viewModal');
+  const friendsModal = document.getElementById('friendsModal');
+  if (viewModal && viewModal.style.display==='flex' && e.target === viewModal) closeViewModal();
+  if (friendsModal && friendsModal.style.display==='flex' && e.target === friendsModal) closeFriendsModal();
+});
+
+document.getElementById('viewClose').addEventListener('click', closeViewModal);
+document.addEventListener('keydown', (e)=>{ const viewModal=document.getElementById('viewModal'); if (e.key==='Escape' && viewModal && viewModal.style.display==='flex') closeViewModal(); });
+
+/* ---------- share button ---------- */
+function setupShareButton(){
+  const btn = document.getElementById('shareOnlyBtn');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    const shareData = {
+      title: 'My learning progress',
+      text: `I've been practicing on My To-Dos — just finished some steps!`,
+      url: location.href
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        showToast('Shared successfully');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        showToast('Link copied to clipboard');
+      } else {
+        const tmp = window.prompt('Copy this link to share:', shareData.url);
+        if (tmp) showToast('Thanks — link copied');
+      }
+    } catch (err) {
+      showToast('Could not share — try again');
+    }
+  });
+}
+
+/* ---------- friends modal ---------- */
+const FRIENDS_MOCK = [
+  { id:'f1', name:'Michelle C.', status:'Just answered 3 questions', initials:'MC' },
+  { id:'f2', name:'Belle Y.',  status:'Completed Skill Practice', initials:'BY' },
+  { id:'f3', name:'IX L.', status:'2 skills improved', initials:'IL' },
+  { id:'f4', name:'James Z.', status:'Reviewed your last step', initials:'JZ' }
+];
+
+function openFriendsModal(){
+  populateFriends();
+  const m = document.getElementById('friendsModal');
+  if (m){ m.style.display='flex'; m.setAttribute('aria-hidden','false'); document.getElementById('friendsClose').focus(); }
+}
+function closeFriendsModal(){
+  const m = document.getElementById('friendsModal');
+  if (m){ m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+}
+
+function populateFriends(){
+  const list = document.getElementById('friendsList');
+  if (!list) return;
+  list.innerHTML = '';
+  FRIENDS_MOCK.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'friend-mini';
+    el.innerHTML = `<div class="mini-avatar" aria-hidden="true">${f.initials}</div>
+      <div class="mini-info"><div class="mini-name">${f.name}</div><div class="mini-what">${f.status}</div></div>`;
+    list.appendChild(el);
+  });
+}
+
+document.getElementById('seeFriendsBtn').addEventListener('click', openFriendsModal);
+document.getElementById('friendsClose').addEventListener('click', closeFriendsModal);
+
+/* init */
+(function init(){
+  safeInit();
+  applyUI();
+  try { setupShareButton(); } catch(e){}
+})();
+</script>
+</body>
+</html>
